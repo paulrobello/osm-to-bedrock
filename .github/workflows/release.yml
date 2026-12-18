@@ -164,31 +164,23 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Get version
-        id: version
-        run: |
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+      # `cargo publish` below skips a version crates.io already holds, so a
+      # checkout that moved on without a bump must fail here rather than
+      # release binaries that crates.io cannot reproduce.
+      - name: Compare the packaged crate with crates.io
+        id: compare
+        run: python3 scripts/check_published_crate.py
 
-      - name: Check if already published
-        id: check
-        run: |
-          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
-            "https://crates.io/api/v1/crates/osm_to_bedrock/${{ steps.version.outputs.version }}" \
-            -H "User-Agent: osm-to-bedrock-ci")
-          if [ "$HTTP_STATUS" = "200" ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "Already published, skipping"
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          fi
+      - name: Report the skipped publish
+        if: steps.compare.outputs.state == 'IDENTICAL'
+        run: echo "Already published and identical to this checkout, skipping tests and publish"
 
       - name: Run tests
-        if: steps.check.outputs.skip != 'true'
+        if: steps.compare.outputs.state == 'NEW'
         run: cargo test --verbose
 
       - name: Publish
-        if: steps.check.outputs.skip != 'true'
+        if: steps.compare.outputs.state == 'NEW'
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
         run: cargo publish --token "$CARGO_REGISTRY_TOKEN"
@@ -205,6 +197,9 @@ jobs:
       - build-macos-x86_64
       - build-macos-arm64
       - build-windows-x86_64
+      # The GitHub release waits for the crates.io gate: a stale tree must not
+      # replace the binaries at a version crates.io holds.
+      - publish-crates
     permissions:
       contents: write
     steps:

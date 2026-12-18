@@ -1199,6 +1199,7 @@ pub(crate) async fn overture_convert_handler(
 // ── /status + /download (job-state reads) ──────────────────────────────────
 
 /// `GET /status/{id}` — poll conversion progress.
+#[allow(clippy::result_large_err)] // axum's Response exceeded clippy 1.100's 128-byte threshold; boxing it would ripple through the router for no measurable gain
 pub(crate) async fn status_handler(
     State(state): State<AppState>,
     axum::extract::Path(job_id): axum::extract::Path<String>,
@@ -1246,6 +1247,7 @@ pub(crate) async fn status_handler(
 }
 
 /// `GET /download/{id}` — serve the `.mcworld` file for a completed job.
+#[allow(clippy::result_large_err)] // same as status_handler
 pub(crate) async fn download_handler(
     State(state): State<AppState>,
     axum::extract::Path(job_id): axum::extract::Path<String>,

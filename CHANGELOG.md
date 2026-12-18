@@ -11,6 +11,17 @@ _Nothing yet._
 
 ---
 
+## [0.10.0] — 2026-12-17
+
+### Added
+- `--block-mapping <path>` CLI flag: custom OSM tag → block overrides from a YAML file (`examples/block-mapping.example.yaml` documents the format). Overrides merge over the defaults and target `Block` variants by exact PascalCase name.
+- Conversion progress reporting with ETA: a `ProgressTracker` (EWMA tile rate) feeds `ProgressReport` through the pipeline, CLI, server, and web UI, which now shows ETA + tiles/sec next to conversion progress.
+
+### Changed
+- **Release integrity.** The crate now ships an allowlist (`package.include`: `src`, `tests`, `README.md`, `LICENSE`, `CHANGELOG.md`) instead of every non-ignored repo file — 0.9.0 carried 114 extra files (the whole web app, screenshots, audit reports, agent configs). The release workflow compares the packaged crate with the crate crates.io holds at the same version before any skip: identical → skip, different → the job fails (bump the version first). The GitHub release no longer replaces binaries at a version whose crate differs on crates.io (it waits for `publish-crates`). `scripts/check_published_crate.py` is the comparison.
+
+---
+
 ## [0.9.0] — 2026-07-21
 
 _Audit remediation — see `AUDIT-REMEDIATION.md` for the full breakdown. 54 of 58 audit issues resolved (ARC-001 streaming Java writer + ARC-010 DashMap landed after the initial run)._
