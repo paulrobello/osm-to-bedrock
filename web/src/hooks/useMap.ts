@@ -51,7 +51,6 @@ export interface UseMapReturn {
   enableSpawnMode: (onDone: (pos: { lat: number; lon: number }) => void) => void;
   disableSpawnMode: () => void;
   setSelectedFeatureById: (id: string | number | null) => void;
-  onFeatureClick: React.MutableRefObject<((feat: SelectedFeatureData) => void) | null>;
   loadCacheAreas: (entries: CacheEntry[]) => void;
 }
 
@@ -75,7 +74,8 @@ const TYPE_TO_LAYER: Record<string, string> = {
   barrier: 'barrier',
 };
 
-export function useMap(): UseMapReturn {
+export function useMap(options?: { onFeatureSelect?: ((feature: SelectedFeatureData) => void) | null }): UseMapReturn {
+  const { onFeatureSelect } = options ?? {};
   const mapRef = useRef<HTMLDivElement | null>(null);
   const [map, setMap] = useState<Map | null>(null);
   const [cursorPosition, setCursorPosition] = useState<CursorPosition | null>(null);
@@ -97,6 +97,11 @@ export function useMap(): UseMapReturn {
   const onFeatureClick = useRef<((feat: SelectedFeatureData) => void) | null>(null);
   const cacheLayerRef = useRef<VectorLayer | null>(null);
   const cacheSourceRef = useRef<VectorSource | null>(null);
+
+  // Keep the click handler the map closure reads in sync with the latest callback.
+  useEffect(() => {
+    onFeatureClick.current = onFeatureSelect ?? null;
+  }, [onFeatureSelect]);
 
   useEffect(() => {
     if (!mapRef.current) return;
@@ -625,7 +630,6 @@ export function useMap(): UseMapReturn {
     enableSpawnMode,
     disableSpawnMode,
     setSelectedFeatureById,
-    onFeatureClick,
     loadCacheAreas,
   };
 }

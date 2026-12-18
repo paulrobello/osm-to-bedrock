@@ -48,18 +48,19 @@ export function MapView({
     disableBboxDraw,
     enableSpawnMode,
     disableSpawnMode,
-    onFeatureClick,
     loadCacheAreas,
-  } = useMap();
+  } = useMap({ onFeatureSelect });
 
   const [drawActive, setDrawActive] = useState(false);
   const [mcCopied, setMcCopied] = useState(false);
 
   // Refs for context menu access (avoids stale closures in useEffect)
   const mcOriginRef = useRef(mcOrigin);
-  mcOriginRef.current = mcOrigin;
   const mcParamsRef = useRef(mcParams);
-  mcParamsRef.current = mcParams;
+  useEffect(() => {
+    mcOriginRef.current = mcOrigin;
+    mcParamsRef.current = mcParams;
+  }, [mcOrigin, mcParams]);
 
   // Compute MC block coordinates from cursor position
   const mcCoords = useMemo(() => {
@@ -93,11 +94,6 @@ export function MapView({
       onFlyTo(flyTo);
     }
   }, [flyTo, onFlyTo]);
-
-  // Wire feature click callback
-  useEffect(() => {
-    onFeatureClick.current = onFeatureSelect ?? null;
-  }, [onFeatureSelect, onFeatureClick]);
 
   // Load GeoJSON when data changes
   useEffect(() => {

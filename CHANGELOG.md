@@ -19,6 +19,7 @@ _Nothing yet._
 
 ### Changed
 - **Release integrity.** The crate now ships an allowlist (`package.include`: `src`, `tests`, `README.md`, `LICENSE`, `CHANGELOG.md`) instead of every non-ignored repo file — 0.9.0 carried 114 extra files (the whole web app, screenshots, audit reports, agent configs). The release workflow compares the packaged crate with the crate crates.io holds at the same version before any skip: identical → skip, different → the job fails (bump the version first). The GitHub release no longer replaces binaries at a version whose crate differs on crates.io (it waits for `publish-crates`). `scripts/check_published_crate.py` is the comparison.
+- **Dependency refresh.** Rust: `tower-http` 0.6 → 0.7, `zip` 8 → 9, `notify` 8 → 9, unused `quick-xml` removed, everything else updated within range. Web: Next 16.5.3, React 19.3.1, TypeScript kept on 6 (ESLint 10.17 crashes under TS 7 via `eslint-config-next`), vitest 5, three 0.187, jsdom pinned to 29 (vitest 5 cannot read jsdom 31 Blob bytes). GitHub Actions: checkout v7, cache v6, upload-artifact v7.0.2, download-artifact v8.0.2.
 
 ---
 
